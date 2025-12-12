@@ -39,7 +39,7 @@ import { Tickets } from '@element-plus/icons-vue'
 import axios from 'axios'
 
 // API基础URL
-const API_BASE_URL = 'http://localhost:3000'
+const API_BASE_URL = 'http://localhost:8080'
 
 const orders = ref([])
 
