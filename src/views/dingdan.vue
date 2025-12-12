@@ -17,38 +17,65 @@
         </template>
       </el-table-column>
     </el-table>
+    
+    <!-- 添加分页组件 -->
+    <el-pagination
+      v-model:current-page="pagination.currentPage"
+      v-model:page-size="pagination.pageSize"
+      :page-sizes="[5, 10, 20, 50]"
+      :total="pagination.total"
+      layout="total, sizes, prev, pager, next, jumper"
+      @size-change="handleSizeChange"
+      @current-change="handleCurrentChange"
+      style="margin-top: 20px; justify-content: center;"
+    />
   </section>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
-import { ElMessage, ElMessageBox } from 'element-plus';
-import { Tickets, Picture } from '@element-plus/icons-vue';
-import axios from 'axios';
+import { ref, reactive, onMounted } from 'vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { Tickets } from '@element-plus/icons-vue'
+import axios from 'axios'
 
 // API基础URL
-const API_BASE_URL = 'http://localhost:8080';
+const API_BASE_URL = 'http://localhost:3000'
 
-const orders = ref([]);
+const orders = ref([])
+
+// 分页相关数据
+const pagination = reactive({
+  currentPage: 1,
+  pageSize: 10,
+  total: 0
+})
 
 const fetchOrders = async () => {
   try {
-    const response = await axios.get(`${API_BASE_URL}/api/orders`);
-    console.log('获取到的订单数据:', response.data); // 打印数据以检查
-    orders.value = response.data.map((order, index) => ({
+    const response = await axios.get(`${API_BASE_URL}/api/orders`)
+    console.log('获取到的订单数据:', response.data) // 打印数据以检查
+    
+    const processedOrders = response.data.map((order, index) => ({
       ...order,
       id: order.id || order.order_id || index,
       created_at: new Date(order.created_at).toLocaleString()
-    }));
+    }))
+    
+    pagination.total = processedOrders.length
+    
+    // 前端分页实现
+    const start = (pagination.currentPage - 1) * pagination.pageSize
+    const end = start + pagination.pageSize
+    orders.value = processedOrders.slice(start, end)
 
     // 打印每个订单的图片链接
     orders.value.forEach((order, index) => {
-      console.log(`订单 ${index + 1} 的图片链接:`, order.image);
-    });
+      console.log(`订单 ${index + 1} 的图片链接:`, order.image)
+    })
   } catch (error) {
-    ElMessage.error('获取订单列表失败: ' + error.message);
+    ElMessage.error('获取订单列表失败: ' + error.message)
   }
-};
+}
 
 const deleteOrder = async (orderId) => {
   try {
@@ -56,21 +83,33 @@ const deleteOrder = async (orderId) => {
       type: 'warning',
       confirmButtonText: '确认',
       cancelButtonText: '取消'
-    });
+    })
 
-    await axios.delete(`${API_BASE_URL}/api/orders/${orderId}`);
-    ElMessage.success('商品发送成功');
-    fetchOrders();
+    await axios.delete(`${API_BASE_URL}/api/orders/${orderId}`)
+    ElMessage.success('商品发送成功')
+    fetchOrders()
   } catch (error) {
     if (error !== 'cancel') {
-      ElMessage.error('商品发送失败: ' + error.message);
+      ElMessage.error('商品发送失败: ' + error.message)
     }
   }
-};
+}
+
+// 分页相关方法
+const handleSizeChange = (val) => {
+  pagination.pageSize = val
+  pagination.currentPage = 1
+  fetchOrders()
+}
+
+const handleCurrentChange = (val) => {
+  pagination.currentPage = val
+  fetchOrders()
+}
 
 onMounted(() => {
-  fetchOrders();
-});
+  fetchOrders()
+})
 </script>
 
 <style scoped>

@@ -8,21 +8,25 @@
     </div>
     <div class="right-panel">
     <el-card class="login-card" shadow="hover">
-      <!-- 登录/注册切换 -->
+      <!-- 登录/注册/修改密码切换 -->
       <div class="tab-header">
         <span
-            :class="{ active: isLogin }"
-            @click="switchTab(true)"
+            :class="{ active: activeTab === 'login' }"
+            @click="switchTab('login')"
         >登录</span>
         <span
-            :class="{ active: !isLogin }"
-            @click="switchTab(false)"
+            :class="{ active: activeTab === 'register' }"
+            @click="switchTab('register')"
         >注册</span>
+        <span
+            :class="{ active: activeTab === 'changePassword' }"
+            @click="switchTab('changePassword')"
+        >修改密码</span>
       </div>
 
       <!-- 登录表单 -->
       <el-form
-          v-if="isLogin"
+          v-if="activeTab === 'login'"
           ref="loginFormRef"
           :model="loginForm"
           :rules="loginRules"
@@ -55,7 +59,7 @@
 
       <!-- 注册表单 -->
       <el-form
-          v-else
+          v-else-if="activeTab === 'register'"
           ref="registerFormRef"
           :model="registerForm"
           :rules="registerRules"
@@ -94,6 +98,57 @@
             class="submit-btn"
         >注册</el-button>
       </el-form>
+
+      <!-- 修改密码表单 -->
+      <el-form
+          v-else
+          ref="changePasswordFormRef"
+          :model="changePasswordForm"
+          :rules="changePasswordRules"
+          label-position="top"
+      >
+        <el-form-item label="用户名" prop="username">
+          <el-input
+              v-model="changePasswordForm.username"
+              placeholder="请输入用户名"
+              clearable
+          />
+        </el-form-item>
+
+        <el-form-item label="原密码" prop="oldPassword">
+          <el-input
+              v-model="changePasswordForm.oldPassword"
+              type="password"
+              placeholder="请输入原密码"
+              show-password
+          />
+        </el-form-item>
+
+        <el-form-item label="新密码" prop="newPassword">
+          <el-input
+              v-model="changePasswordForm.newPassword"
+              type="password"
+              placeholder="请输入新密码"
+              show-password
+          />
+        </el-form-item>
+
+        <el-form-item label="确认新密码" prop="confirmNewPassword">
+          <el-input
+              v-model="changePasswordForm.confirmNewPassword"
+              type="password"
+              placeholder="请再次输入新密码"
+              show-password
+          />
+        </el-form-item>
+
+        <el-button
+            type="warning"
+            @click="handleChangePassword"
+            :loading="loading.changePassword"
+            class="submit-btn"
+        >修改密码</el-button>
+      </el-form>
     </el-card>
     </div>
   </div>
@@ -120,10 +175,10 @@ axios.interceptors.request.use(config => {
 // 设置API基础URL（根据您的服务器配置）
 const API_BASE_URL = 'http://localhost:8080'
 
-// 登录/注册切换
-const isLogin = ref(true)
-const switchTab = (login) => {
-  isLogin.value = login
+// 当前激活的选项卡 (login/register/changePassword)
+const activeTab = ref('login')
+const switchTab = (tab) => {
+  activeTab.value = tab
 }
 
 // 登录表单数据
@@ -139,15 +194,25 @@ const registerForm = reactive({
   confirmPassword: ''
 })
 
+// 修改密码表单数据
+const changePasswordForm = reactive({
+  username: '',
+  oldPassword: '',
+  newPassword: '',
+  confirmNewPassword: ''
+})
+
 // 加载状态
 const loading = reactive({
   login: false,
-  register: false
+  register: false,
+  changePassword: false
 })
 
 // 表单引用
 const loginFormRef = ref(null)
 const registerFormRef = ref(null)
+const changePasswordFormRef = ref(null)
 
 // 登录验证规则
 const loginRules = reactive({
@@ -176,6 +241,34 @@ const registerRules = reactive({
       validator: (rule, value, callback) => {
         if (value !== registerForm.password) {
           callback(new Error('两次输入的密码不一致'))
+        } else {
+          callback()
+        }
+      },
+      trigger: 'blur'
+    }
+  ]
+})
+
+// 修改密码验证规则
+const changePasswordRules = reactive({
+  username: [
+    { required: true, message: '请输入用户名', trigger: 'blur' }
+  ],
+  oldPassword: [
+    { required: true, message: '请输入原密码', trigger: 'blur' },
+    { min: 6, message: '密码长度至少为6位', trigger: 'blur' }
+  ],
+  newPassword: [
+    { required: true, message: '请输入新密码', trigger: 'blur' },
+    { min: 6, message: '密码长度至少为6位', trigger: 'blur' }
+  ],
+  confirmNewPassword: [
+    { required: true, message: '请确认新密码', trigger: 'blur' },
+    {
+      validator: (rule, value, callback) => {
+        if (value !== changePasswordForm.newPassword) {
+          callback(new Error('两次输入的新密码不一致'))
         } else {
           callback()
         }
@@ -240,7 +333,7 @@ const handleRegister = async () => {
       ElMessage.success('注册成功')
 
       // 自动切换到登录表单
-      isLogin.value = true
+      activeTab.value = 'login'
 
       // 自动填充用户名
       loginForm.username = registerForm.username
@@ -260,6 +353,59 @@ const handleRegister = async () => {
     }
   } finally {
     loading.register = false
+  }
+}
+
+// 处理修改密码
+const handleChangePassword = async () => {
+  try {
+    // 表单验证
+    await changePasswordFormRef.value.validate()
+    loading.changePassword = true
+
+    // 首先验证用户名和旧密码是否正确
+    const loginResponse = await axios.post(`${API_BASE_URL}/api/login`, {
+      name: changePasswordForm.username,
+      password: changePasswordForm.oldPassword
+    })
+
+    if (loginResponse.data.code !== 200) {
+      ElMessage.error('用户名或原密码错误')
+      return
+    }
+
+    // 调用修改密码API
+    const response = await axios.put(`${API_BASE_URL}/api/password/change`, {
+      name: changePasswordForm.username,
+      oldPassword: changePasswordForm.oldPassword,
+      newPassword: changePasswordForm.newPassword 
+    })
+
+    if (response.data.code === 200) {
+      ElMessage.success('密码修改成功')
+
+      // 自动切换到登录表单
+      activeTab.value = 'login'
+
+      // 自动填充用户名
+      loginForm.username = changePasswordForm.username
+    } else {
+      ElMessage.error(response.data.message || '密码修改失败')
+    }
+  } catch (error) {
+    console.error('修改密码错误:', error)
+    if (error.response) {
+      // 根据错误状态码提供更具体的错误信息
+      if (error.response.status === 401) {
+        ElMessage.error('用户名或原密码错误')
+      } else {
+        ElMessage.error(error.response.data.message || '密码修改失败')
+      }
+    } else {
+      ElMessage.error('密码修改发生错误')
+    }
+  } finally {
+    loading.changePassword = false
   }
 }
 </script>
