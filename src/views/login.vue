@@ -1,541 +1,224 @@
 <template>
-  <div class="login-container">
-     <div class="left-panel">
-      <div class="welcome-content">
+  <div class="login-page">
+    <div class="login-card">
+      <div class="brand">
+        <img src="https://tse3-mm.cn.bing.net/th/id/OIP-C.960vYCjrAh0hSB6Xj-LeoQAAAA?rs=1&pid=ImgDetMain" alt="logo" />
         <h1>电子咸鱼商城</h1>
-        <p>高效 · 安全 · 便捷</p>
-      </div>
-    </div>
-    <div class="right-panel">
-    <el-card class="login-card" shadow="hover">
-      <!-- 登录/注册/修改密码切换 -->
-      <div class="tab-header">
-        <span
-            :class="{ active: activeTab === 'login' }"
-            @click="switchTab('login')"
-        >登录</span>
-        <span
-            :class="{ active: activeTab === 'register' }"
-            @click="switchTab('register')"
-        >注册</span>
-        <span
-            :class="{ active: activeTab === 'changePassword' }"
-            @click="switchTab('changePassword')"
-        >修改密码</span>
+        <p>二手交易平台</p>
       </div>
 
-      <!-- 登录表单 -->
+      <div class="tabs">
+        <span
+          v-for="tab in tabs"
+          :key="tab.key"
+          :class="{ active: activeTab === tab.key }"
+          @click="activeTab = tab.key"
+        >{{ tab.label }}</span>
+      </div>
+
+      <!-- 登录 -->
       <el-form
-          v-if="activeTab === 'login'"
-          ref="loginFormRef"
-          :model="loginForm"
-          :rules="loginRules"
-          label-position="top"
+        v-if="activeTab === 'login'"
+        ref="loginRef"
+        :model="form"
+        :rules="rules"
+        label-position="top"
       >
         <el-form-item label="用户名" prop="username">
-          <el-input
-              v-model="loginForm.username"
-              placeholder="请输入用户名"
-              clearable
-          />
+          <el-input v-model="form.username" placeholder="请输入用户名" clearable />
         </el-form-item>
-
         <el-form-item label="密码" prop="password">
-          <el-input
-              v-model="loginForm.password"
-              type="password"
-              placeholder="请输入密码"
-              show-password
-          />
+          <el-input v-model="form.password" type="password" placeholder="请输入密码" show-password />
         </el-form-item>
-
-        <el-button
-            type="primary"
-            @click="handleLogin"
-            :loading="loading.login"
-            class="submit-btn"
-        >登录</el-button>
+        <el-button type="primary" :loading="loading" @click="handleLogin" class="submit-btn">登录</el-button>
       </el-form>
 
-      <!-- 注册表单 -->
+      <!-- 注册 -->
       <el-form
-          v-else-if="activeTab === 'register'"
-          ref="registerFormRef"
-          :model="registerForm"
-          :rules="registerRules"
-          label-position="top"
+        v-else
+        ref="registerRef"
+        :model="form"
+        :rules="rules"
+        label-position="top"
       >
         <el-form-item label="用户名" prop="username">
-          <el-input
-              v-model="registerForm.username"
-              placeholder="请输入用户名"
-              clearable
-          />
+          <el-input v-model="form.username" placeholder="3-20 个字符" clearable />
         </el-form-item>
-
         <el-form-item label="密码" prop="password">
-          <el-input
-              v-model="registerForm.password"
-              type="password"
-              placeholder="至少6位字符"
-              show-password
-          />
+          <el-input v-model="form.password" type="password" placeholder="至少 6 位" show-password />
         </el-form-item>
-
         <el-form-item label="确认密码" prop="confirmPassword">
-          <el-input
-              v-model="registerForm.confirmPassword"
-              type="password"
-              placeholder="请再次输入密码"
-              show-password
-          />
+          <el-input v-model="form.confirmPassword" type="password" placeholder="再次输入密码" show-password />
         </el-form-item>
-
-        <el-button
-            type="success"
-            @click="handleRegister"
-            :loading="loading.register"
-            class="submit-btn"
-        >注册</el-button>
+        <el-button type="primary" :loading="loading" @click="handleRegister" class="submit-btn">注册</el-button>
       </el-form>
-
-      <!-- 修改密码表单 -->
-      <el-form
-          v-else
-          ref="changePasswordFormRef"
-          :model="changePasswordForm"
-          :rules="changePasswordRules"
-          label-position="top"
-      >
-        <el-form-item label="用户名" prop="username">
-          <el-input
-              v-model="changePasswordForm.username"
-              placeholder="请输入用户名"
-              clearable
-          />
-        </el-form-item>
-
-        <el-form-item label="原密码" prop="oldPassword">
-          <el-input
-              v-model="changePasswordForm.oldPassword"
-              type="password"
-              placeholder="请输入原密码"
-              show-password
-          />
-        </el-form-item>
-
-        <el-form-item label="新密码" prop="newPassword">
-          <el-input
-              v-model="changePasswordForm.newPassword"
-              type="password"
-              placeholder="请输入新密码"
-              show-password
-          />
-        </el-form-item>
-
-        <el-form-item label="确认新密码" prop="confirmNewPassword">
-          <el-input
-              v-model="changePasswordForm.confirmNewPassword"
-              type="password"
-              placeholder="请再次输入新密码"
-              show-password
-          />
-        </el-form-item>
-
-        <el-button
-            type="warning"
-            @click="handleChangePassword"
-            :loading="loading.changePassword"
-            class="submit-btn"
-        >修改密码</el-button>
-      </el-form>
-    </el-card>
     </div>
   </div>
 </template>
 
 <script setup>
 import { ref, reactive } from 'vue'
-import { ElMessage } from 'element-plus'
-import axios from 'axios'
 import { useRouter } from 'vue-router'
-const router = useRouter();
+import { ElMessage } from 'element-plus'
+import { useUserStore } from '../stores/user.js'
+import { login as apiLogin, register as apiRegister } from '../api/modules/auth.js'
 
-// 设置请求拦截器，确保每次请求都携带token
-axios.interceptors.request.use(config => {
-  const token = localStorage.getItem('token')
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`
-  }
-  return config
-}, error => {
-  return Promise.reject(error)
-})
+const router = useRouter()
+const userStore = useUserStore()
 
-// 设置API基础URL（根据您的服务器配置）
-const API_BASE_URL = 'http://localhost:8080'
-
-// 当前激活的选项卡 (login/register/changePassword)
 const activeTab = ref('login')
-const switchTab = (tab) => {
-  activeTab.value = tab
-}
+const loading = ref(false)
+const loginRef = ref()
+const registerRef = ref()
 
-// 登录表单数据
-const loginForm = reactive({
-  username: '',
-  password: ''
-})
+const tabs = [
+  { key: 'login', label: '登录' },
+  { key: 'register', label: '注册' }
+]
 
-// 注册表单数据
-const registerForm = reactive({
+const form = reactive({
   username: '',
   password: '',
   confirmPassword: ''
 })
 
-// 修改密码表单数据
-const changePasswordForm = reactive({
-  username: '',
-  oldPassword: '',
-  newPassword: '',
-  confirmNewPassword: ''
-})
+const validateConfirm = (rule, value, callback) => {
+  if (value !== form.password) callback(new Error('两次密码不一致'))
+  else callback()
+}
 
-// 加载状态
-const loading = reactive({
-  login: false,
-  register: false,
-  changePassword: false
-})
+const rules = {
+  username: [{ required: true, message: '请输入用户名', trigger: 'blur' }, { min: 3, max: 20, message: '3-20 个字符', trigger: 'blur' }],
+  password: [{ required: true, message: '请输入密码', trigger: 'blur' }, { min: 6, message: '至少 6 位', trigger: 'blur' }],
+  confirmPassword: [{ required: true, message: '请确认密码', trigger: 'blur' }, { validator: validateConfirm, trigger: 'blur' }]
+}
 
-// 表单引用
-const loginFormRef = ref(null)
-const registerFormRef = ref(null)
-const changePasswordFormRef = ref(null)
-
-// 登录验证规则
-const loginRules = reactive({
-  username: [
-    { required: true, message: '请输入用户名', trigger: 'blur' }
-  ],
-  password: [
-    { required: true, message: '请输入密码', trigger: 'blur' },
-    { min: 6, message: '密码长度至少为6位', trigger: 'blur' }
-  ]
-})
-
-// 注册验证规则
-const registerRules = reactive({
-  username: [
-    { required: true, message: '请输入用户名', trigger: 'blur' },
-    { min: 3, max: 20, message: '用户名长度在3-20个字符', trigger: 'blur' }
-  ],
-  password: [
-    { required: true, message: '请输入密码', trigger: 'blur' },
-    { min: 6, message: '密码长度至少为6位', trigger: 'blur' }
-  ],
-  confirmPassword: [
-    { required: true, message: '请确认密码', trigger: 'blur' },
-    {
-      validator: (rule, value, callback) => {
-        if (value !== registerForm.password) {
-          callback(new Error('两次输入的密码不一致'))
-        } else {
-          callback()
-        }
-      },
-      trigger: 'blur'
-    }
-  ]
-})
-
-// 修改密码验证规则
-const changePasswordRules = reactive({
-  username: [
-    { required: true, message: '请输入用户名', trigger: 'blur' }
-  ],
-  oldPassword: [
-    { required: true, message: '请输入原密码', trigger: 'blur' },
-    { min: 6, message: '密码长度至少为6位', trigger: 'blur' }
-  ],
-  newPassword: [
-    { required: true, message: '请输入新密码', trigger: 'blur' },
-    { min: 6, message: '密码长度至少为6位', trigger: 'blur' }
-  ],
-  confirmNewPassword: [
-    { required: true, message: '请确认新密码', trigger: 'blur' },
-    {
-      validator: (rule, value, callback) => {
-        if (value !== changePasswordForm.newPassword) {
-          callback(new Error('两次输入的新密码不一致'))
-        } else {
-          callback()
-        }
-      },
-      trigger: 'blur'
-    }
-  ]
-})
-
-// 处理登录
 const handleLogin = async () => {
+  const valid = await loginRef.value?.validate().catch(() => false)
+  if (!valid) return
+  loading.value = true
   try {
-    // 表单验证
-    await loginFormRef.value.validate()
-    loading.login = true
-
-    // 调用登录API
-    const response = await axios.post(`${API_BASE_URL}/api/login`, {
-      name: loginForm.username,
-      password: loginForm.password
-    })
-
-    if (response.data.code === 200) {
-      ElMessage.success('登录成功')
-      // 存储用户信息和token
-      localStorage.setItem('user', JSON.stringify(response.data.user))
-      localStorage.setItem('token', response.data.token) // 保存token
-      if (response.data.user.is_admin) {
-        router.push({ name: 'AdminPage' }) // 管理员跳转
-      } else {
-        router.push({ name: 'UserPage' }) // 普通用户跳转60
-      }
-    } else {
-      ElMessage.error(response.data.message || '登录失败')
-    }
-  } catch (error) {
-    console.error('登录错误:', error)
-    if (error.response) {
-      ElMessage.error(error.response.data.message || '登录失败')
-    } else {
-      ElMessage.error('登录发生错误')
-    }
+    const res = await apiLogin(form.username, form.password)
+    const { user, token } = res.data
+    userStore.setUser(user, token)
+    ElMessage.success('登录成功')
+    router.push(user.is_admin ? '/admin' : '/user')
+  } catch (e) {
+    // 错误由拦截器处理
   } finally {
-    loading.login = false
+    loading.value = false
   }
 }
 
-// 处理注册
 const handleRegister = async () => {
+  const valid = await registerRef.value?.validate().catch(() => false)
+  if (!valid) return
+  loading.value = true
   try {
-    // 表单验证
-    await registerFormRef.value.validate()
-    loading.register = true
-
-    // 调用注册API
-    const response = await axios.post(`${API_BASE_URL}/api/users`, {
-      name: registerForm.username,
-      password: registerForm.password
-    })
-
-    if (response.status === 201) {
-      ElMessage.success('注册成功')
-
-      // 自动切换到登录表单
-      activeTab.value = 'login'
-
-      // 自动填充用户名
-      loginForm.username = registerForm.username
-    } else {
-      ElMessage.error(response.data.message || '注册失败')
-    }
-  } catch (error) {
-    console.error('注册错误:', error)
-    if (error.response) {
-      if (error.response.status === 409) {
-        ElMessage.error('用户名已被注册')
-      } else {
-        ElMessage.error(error.response.data.message || '注册失败')
-      }
-    } else {
-      ElMessage.error('注册发生错误')
-    }
+    await apiRegister(form.username, form.password)
+    ElMessage.success('注册成功')
+    activeTab.value = 'login'
+  } catch (e) {
+    // 错误由拦截器处理
   } finally {
-    loading.register = false
-  }
-}
-
-// 处理修改密码
-const handleChangePassword = async () => {
-  try {
-    // 表单验证
-    await changePasswordFormRef.value.validate()
-    loading.changePassword = true
-
-    // 首先验证用户名和旧密码是否正确
-    const loginResponse = await axios.post(`${API_BASE_URL}/api/login`, {
-      name: changePasswordForm.username,
-      password: changePasswordForm.oldPassword
-    })
-
-    if (loginResponse.data.code !== 200) {
-      ElMessage.error('用户名或原密码错误')
-      return
-    }
-
-    // 调用修改密码API
-    const response = await axios.put(`${API_BASE_URL}/api/password/change`, {
-      name: changePasswordForm.username,
-      oldPassword: changePasswordForm.oldPassword,
-      newPassword: changePasswordForm.newPassword 
-    })
-
-    if (response.data.code === 200) {
-      ElMessage.success('密码修改成功')
-
-      // 自动切换到登录表单
-      activeTab.value = 'login'
-
-      // 自动填充用户名
-      loginForm.username = changePasswordForm.username
-    } else {
-      ElMessage.error(response.data.message || '密码修改失败')
-    }
-  } catch (error) {
-    console.error('修改密码错误:', error)
-    if (error.response) {
-      // 根据错误状态码提供更具体的错误信息
-      if (error.response.status === 401) {
-        ElMessage.error('用户名或原密码错误')
-      } else {
-        ElMessage.error(error.response.data.message || '密码修改失败')
-      }
-    } else {
-      ElMessage.error('密码修改发生错误')
-    }
-  } finally {
-    loading.changePassword = false
+    loading.value = false
   }
 }
 </script>
 
 <style scoped>
-.login-container {
-  display:flex;
-  height: 100vh;
-  width: 100%;
-}
-
-.left-panel {
-  flex: 0 0 70%;
+.login-page {
+  min-height: 100vh;
   display: flex;
-  justify-content: center;
   align-items: center;
-  background: linear-gradient(135deg, #6a11cb 20%, #2575fc 100%);
-  position: relative;
-  overflow: hidden;
-}
-
-.left-panel::before {
-  content: "";
-  position: absolute;
-  top: -50%;
-  left: -50%;
-  width: 200%;
-  height: 200%;
-  background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
-  z-index: 1;
-}
-
-.welcome-content {
-  text-align: center;
-  color: white;
-  z-index: 2;
-  padding: 30px;
-  max-width: 80%;
-}
-
-.welcome-content h1 {
-  font-size: 2.8rem;
-  margin-bottom: 20px;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
-  font-weight: 600;
-}
-
-.welcome-content p {
-  font-size: 1.5rem;
-  line-height: 1.8;
-  margin-bottom: 15px;
-  opacity: 0.9;
-}
-
-/* 右侧面板 (30%) */
-.right-panel {
-  flex: 0 0 30%;
-  display: flex;
   justify-content: center;
-  align-items: center;
-  background-color: #f5f7fa;
-  padding: 40px;
+  background: linear-gradient(135deg, #f0f4f8 0%, #e0e7ef 50%, #dbeafe 100%);
+  padding: 20px;
 }
 
 .login-card {
   width: 100%;
-  max-width: 400px;
-  padding: 30px;
-  border-radius: 12px;
-  background-color: white;
-  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+  max-width: 420px;
+  padding: 40px 36px;
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 24px;
+  box-shadow: 0 20px 60px rgba(31, 38, 135, 0.1);
 }
 
-.tab-header {
+.brand {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.brand img {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  margin-bottom: 12px;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, #4f46e5, #06b6d4);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.brand p {
+  margin: 6px 0 0;
+  color: #94a3b8;
+  font-size: 0.95rem;
+}
+
+.tabs {
   display: flex;
-  margin-bottom: 25px;
-  border-bottom: 1px solid #eee;
+  margin-bottom: 24px;
+  border-bottom: 1px solid rgba(203, 213, 225, 0.4);
 }
 
-.tab-header span {
+.tabs span {
   flex: 1;
   text-align: center;
   padding: 12px 0;
   cursor: pointer;
-  font-size: 16px;
-  font-weight: 500;
-  color: #999;
+  font-size: 15px;
+  color: #94a3b8;
+  position: relative;
   transition: all 0.3s;
 }
 
-.tab-header span.active {
-  color: #409eff;
-  border-bottom: 2px solid #409eff;
+.tabs span.active {
+  color: #4f46e5;
+  font-weight: 600;
+}
+
+.tabs span.active::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40%;
+  height: 2px;
+  background: linear-gradient(90deg, #4f46e5, #06b6d4);
+  border-radius: 1px;
 }
 
 .submit-btn {
   width: 100%;
-  margin-top: 15px;
-  height: 42px;
-  font-size: 16px;
+  height: 44px;
+  font-size: 15px;
+  margin-top: 8px;
 }
 
-@media (max-width: 1200px) {
-  .welcome-content h1 {
-    font-size: 2.2rem;
-  }
-  
-  .welcome-content p {
-    font-size: 1.2rem;
-  }
-}
-
-@media (max-width: 992px) {
-  .login-container {
-    flex-direction: column;
-  }
-  
-  .left-panel, .right-panel {
-    flex: 1;
-    width: 100%;
-  }
-  
-  .left-panel {
-    padding: 40px 20px;
-    min-height: 40vh;
-  }
-  
-  .right-panel {
-    min-height: 60vh;
-    padding: 20px 15px;
-  }
+:deep(.el-form-item__label) {
+  color: #475569 !important;
+  font-weight: 500;
 }
 </style>

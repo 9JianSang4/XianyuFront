@@ -1,0 +1,149 @@
+// Element Plus 样式微调 - 浅色玻璃拟态风格
+
+// 按钮圆角
+.el-button {
+  border-radius: 10px !important;
+  font-weight: 500;
+}
+
+.el-button--primary {
+  background: linear-gradient(135deg, #4f46e5, #6366f1) !important;
+  border: none !important;
+  transition: all 0.3s ease !important;
+
+  &:hover {
+    box-shadow: 0 4px 16px rgba(79, 70, 229, 0.3) !important;
+    transform: translateY(-1px);
+  }
+}
+
+// 输入框 focus
+.el-input__wrapper.is-focus {
+  box-shadow: 0 0 0 1px #4f46e5 inset, 0 0 0 4px rgba(79, 70, 229, 0.08) !important;
+}
+
+// 表格
+.el-table {
+  background: transparent !important;
+
+  th.el-table__cell {
+    background: rgba(248, 250, 252, 0.8) !important;
+    color: #475569 !important;
+    font-weight: 600;
+    border-bottom: 1px solid rgba(203, 213, 225, 0.4) !important;
+  }
+
+  td.el-table__cell {
+    background: transparent !important;
+    border-bottom: 1px solid rgba(203, 213, 225, 0.3) !important;
+  }
+
+  tr {
+    background: transparent !important;
+  }
+
+  --el-table-row-hover-bg-color: rgba(79, 70, 229, 0.04) !important;
+}
+
+// 菜单
+.el-menu {
+  background: transparent !important;
+  border-right: none !important;
+}
+
+.el-menu-item {
+  border-radius: 10px !important;
+  margin: 4px 10px !important;
+  color: #64748b !important;
+
+  &:hover {
+    background: rgba(79, 70, 229, 0.06) !important;
+    color: #4f46e5 !important;
+  }
+
+  &.is-active {
+    background: rgba(79, 70, 229, 0.1) !important;
+    color: #4f46e5 !important;
+    font-weight: 600;
+  }
+}
+
+// 卡片
+.el-card {
+  background: rgba(255, 255, 255, 0.72) !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.6) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 8px 32px rgba(31, 38, 135, 0.07) !important;
+}
+
+// 对话框
+.el-dialog {
+  background: rgba(255, 255, 255, 0.85) !important;
+  backdrop-filter: blur(24px) !important;
+  -webkit-backdrop-filter: blur(24px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.7) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 20px 60px rgba(31, 38, 135, 0.12) !important;
+}
+
+// 分页器
+.el-pagination .el-pager li.is-active {
+  background: linear-gradient(135deg, #4f46e5, #6366f1) !important;
+  color: #fff !important;
+  border: none !important;
+}
+
+// 标签
+.el-tag {
+  border-radius: 8px !important;
+}
+
+// 下拉菜单
+.el-dropdown-menu {
+  background: rgba(255, 255, 255, 0.9) !important;
+  backdrop-filter: blur(16px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.6) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 8px 32px rgba(31, 38, 135, 0.1) !important;
+}
+
+// 消息
+.el-message {
+  background: rgba(255, 255, 255, 0.9) !important;
+  backdrop-filter: blur(16px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.6) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 8px 32px rgba(31, 38, 135, 0.1) !important;
+}
+
+// 弹窗确认
+.el-message-box {
+  background: rgba(255, 255, 255, 0.9) !important;
+  backdrop-filter: blur(24px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.7) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 20px 60px rgba(31, 38, 135, 0.12) !important;
+}
+
+// Tabs
+.el-tabs__active-bar {
+  background: linear-gradient(90deg, #4f46e5, #06b6d4) !important;
+}
+
+.el-tabs__item.is-active {
+  color: #4f46e5 !important;
+  font-weight: 600;
+}
+
+// 上传
+.el-upload-dragger {
+  background: rgba(248, 250, 252, 0.6) !important;
+  border: 1px dashed rgba(79, 70, 229, 0.25) !important;
+  border-radius: 12px !important;
+
+  &:hover {
+    border-color: #4f46e5 !important;
+  }
+}

@@ -1,18 +1,25 @@
-import { createApp } from 'vue';
-import ElementPlus from 'element-plus';
-import 'element-plus/dist/index.css';
+import { createApp } from 'vue'
+import { createPinia } from 'pinia'
+import ElementPlus from 'element-plus'
+import 'element-plus/dist/index.css'
 import router from './router'
-import * as ElementPlusIcons from '@element-plus/icons-vue'; // 图标库
-import App from './App.vue';
-import './assets/all.css'
+import * as ElementPlusIcons from '@element-plus/icons-vue'
+import App from './App.vue'
+import './assets/styles/element-override.scss'
 
-const app = createApp(App);
+const app = createApp(App)
 
-// 注册 ElementPlus 及图标
-app.use(ElementPlus);
+app.use(createPinia())
+app.use(ElementPlus)
 app.use(router)
+
 for (const [name, component] of Object.entries(ElementPlusIcons)) {
-  app.component(name, component);
+  app.component(name, component)
 }
 
-app.mount('#app');
+// 初始化用户状态
+import { useUserStore } from './stores/user.js'
+const userStore = useUserStore()
+userStore.loadFromStorage()
+
+app.mount('#app')
